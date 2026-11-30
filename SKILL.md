@@ -134,10 +134,23 @@ projects/<slug>/
 reference/planning.md의 카테고리별 흐름을 바탕으로 섹션 순서를 정한다. 하나형이면 reference/templates/hana.md의 블록 시퀀스를 따르고, point마다 소구 축 하나와 사진 두 장(상품 자체 / 맥락)을 배정한다. 사용자가 준 기획안이 있으면 그것이 최우선이다.
 각 섹션마다 `type`, 목적, 사용할 사진, 핵심 메시지를 정한다. 이미지는 한 장을 두 번 이상 쓰지 않는 것을 원칙으로 한다. 히어로에는 가장 좋은 컷을 쓴다.
 
-## 4단계. 부족한 이미지 생성 (OpenAI)
+## 4단계. 부족한 이미지 생성
 
 `missingImages`가 있을 때만 실행한다.
-**API를 호출하기 전에** 생성할 컷 목록과 개수를 사용자에게 보여 주고 동의를 받는다. 유료 호출이기 때문이다. 사용자가 미리 허락했으면 생략한다.
+**생성하기 전에** 생성할 컷 목록과 개수를 사용자에게 보여 주고 동의를 받는다. 비용이나 사용량이 들기 때문이다. 사용자가 미리 허락했으면 생략한다.
+
+**생성 수단은 실행 환경에 따라 고른다.** 위에서부터 쓸 수 있는 것을 쓴다.
+
+| 환경 | 1순위 | 2순위 |
+|---|---|---|
+| Codex | **내장 이미지 생성** (gpt-image-2, ChatGPT 로그인 사용량에서 차감, API 키 불필요) | `gen_image.mjs` + API 키 |
+| ChatGPT | **대화 안 이미지 생성**이 이 스킬 실행 중에 쓸 수 있으면 그것 | 자리표시로 두고, 사용자에게 "이 컷을 대화에서 만들어 올려 주세요"라고 요청 |
+| Claude Code | `gen_image.mjs` + API 키 (`.env`의 `OPENAI_API_KEY`) | 자리표시 |
+
+- 내장 생성을 쓸 때도 아래 프롬프트 규칙은 같다. 상품이 나오는 컷은 **실제 상품 사진을 참조 이미지로 함께 넣는다.** 결과 파일은 `projects/<slug>/input/gen/<name>.png`로 저장한 뒤 page.json에서 쓴다.
+- 어떤 수단도 안 되면 그 컷은 `imageHint` 자리표시로 남기고 계속 진행한다. 보고에 남은 컷을 적는다.
+
+`gen_image.mjs`로 만들 때:
 
 ```bash
 node $S/gen_image.mjs --prompt "<영문 프롬프트>" --out projects/<slug>/input/gen/<name>.png \
@@ -200,6 +213,7 @@ node $S/render.mjs projects/<slug> --scale 2  # 고해상도 (업로드용)
 | 선택지 질문 | AskUserQuestion | 번호 목록으로 묻기 | 번호 목록으로 묻기 |
 | 렌더 (Node + Chrome) | 내 PC에서 실행 | 내 PC에서 실행 (샌드박스가 Chrome 실행을 막으면 사용자에게 승인 요청) | 실행 환경에 Chrome이 없으면 아래 대체 경로 |
 | 결과 위치 | 작업 폴더 `output/<상품명>/` | 같음 | 다운로드 파일로 전달 |
+| 부족한 사진 생성 (4단계) | `gen_image.mjs` + API 키 | 내장 이미지 생성 (API 키 불필요) | 대화 안 이미지 생성, 안 되면 자리표시 |
 
 **렌더를 못 할 때 (ChatGPT 등)**
 1. `node $S/render.mjs projects/<slug> --html-only`를 실행한다. Node만 있으면 된다. 이것도 안 되면 page.json까지만 만든다.
