@@ -5,11 +5,12 @@ description: 후커블(Hookable)처럼 상품명과 사진으로 이커머스 �
 
 # Hookable 로컬 스킬: AI 상세페이지 제작
 
-studio.hookable.ai 의 생성 흐름을 Claude Code 안에서 재현한다.
-Hookable 서버에서 LLM이 하던 일(이미지 분석, 기획, 카피, 팔레트, 컴플라이언스 검사, 섹션 단위 재생성)은 **Claude가 직접** 한다.
+studio.hookable.ai 의 생성 흐름을 코딩 에이전트(Claude Code, Codex, ChatGPT) 안에서 재현한다.
+Hookable 서버에서 LLM이 하던 일(이미지 분석, 기획, 카피, 팔레트, 컴플라이언스 검사, 섹션 단위 재생성)은 **에이전트가 직접** 한다.
 렌더링은 로컬 Chrome이 맡는다. 부족한 이미지 컷만 OpenAI 이미지 API로 만든다.
 
-- 스크립트 폴더: `.claude/skills/hookable/scripts/` (아래에서 `$S`)
+- 스크립트 폴더: **이 SKILL.md가 있는 폴더의 `scripts/`** (아래에서 `$S`). 설치 위치에 따라 다르다: Claude Code는 `.claude/skills/hookable/scripts`, Codex는 `.agents/skills/hookable/scripts` 또는 `~/.agents/skills/hookable/scripts`다.
+- Claude Code가 아닌 곳(Codex, ChatGPT)에서 실행 중이면 맨 아래 「다른 에이전트에서 실행할 때」를 먼저 읽는다.
 - 섹션 스키마: [reference/sections.md](reference/sections.md). page.json을 쓰기 전에 반드시 읽는다.
 - 기획·카피·규정: [reference/planning.md](reference/planning.md). 2~5단계 전에 읽는다.
 - 하나농수산형 템플릿: [reference/templates/hana.md](reference/templates/hana.md). 하나형을 고르면 sections.md 대신 이 파일을 읽는다.
@@ -97,11 +98,11 @@ projects/<slug>/
 사용자가 이미 준 정보는 다시 묻지 않는다. 상품명과 사진이 있으면 나머지는 추론하고 바로 진행한다.
 필수값이 없을 때만 한 번에 모아서 묻는다. 입력은 `brief.json`에 저장한다.
 
-**템플릿 선택**: 사용자가 템플릿을 말하지 않았으면 (예: "하나형으로", "기본형으로") 여기서 **AskUserQuestion으로 한 번 묻는다**. 선택지는 `reference/templates/_index.md` 카탈로그에서 만든다. 각 선택지에 표시명과 성격 한 줄을 넣고, 맞는 카테고리 열을 보고 가장 맞는 것을 (Recommended)로 맨 앞에 둔다. 필수값을 물어야 할 때는 같은 질문에 함께 넣는다. 사용자가 "알아서"라고 했으면 묻지 않고 추천 쪽으로 간다. 고른 값은 `brief.json`의 `"template"`에 남긴다. 수정 요청에서 "하나형으로 바꿔줘"라고 하면 같은 facts와 사진으로 page.json을 다른 템플릿으로 다시 쓴다.
+**템플릿 선택**: 사용자가 템플릿을 말하지 않았으면 (예: "하나형으로", "기본형으로") 여기서 **선택지 질문으로 한 번 묻는다** (Claude Code는 AskUserQuestion을 쓴다. 질문 도구가 없으면 번호 목록으로 묻는다). 선택지는 `reference/templates/_index.md` 카탈로그에서 만든다. 각 선택지에 표시명과 성격 한 줄을 넣고, 맞는 카테고리 열을 보고 가장 맞는 것을 (Recommended)로 맨 앞에 둔다. 필수값을 물어야 할 때는 같은 질문에 함께 넣는다. 사용자가 "알아서"라고 했으면 묻지 않고 추천 쪽으로 간다. 고른 값은 `brief.json`의 `"template"`에 남긴다. 수정 요청에서 "하나형으로 바꿔줘"라고 하면 같은 facts와 사진으로 page.json을 다른 템플릿으로 다시 쓴다.
 
 ## 2단계. 분석 (Hookable의 data-draft-analysis)
 
-모든 사진을 Read로 직접 본다. 아래 형태로 `analysis.json`을 작성한다.
+모든 사진을 이미지로 직접 열어 본다. 아래 형태로 `analysis.json`을 작성한다.
 
 ```json
 {
@@ -148,7 +149,7 @@ node $S/gen_image.mjs --prompt "<영문 프롬프트>" --out projects/<slug>/inp
 - 모델이 나오는 컷은 brief의 모델 설명을 따른다. 모델 사진이 있으면 그것도 `--ref`로 넘긴다.
 - 사이즈: 세로 컷 1024x1536, 가로 1536x1024, 정사각 1024x1024.
 - 키가 없다는 오류가 나면 루트 `.env`에 `OPENAI_API_KEY=` 를 넣으라고 안내한다. 해당 컷은 자리표시(`imageHint`)로 둔 채 계속 진행한다.
-- 생성한 이미지는 Read로 확인한다. 상품 외형이 틀어졌으면 한 번만 다시 생성한다.
+- 생성한 이미지는 직접 열어 확인한다. 상품 외형이 틀어졌으면 한 번만 다시 생성한다.
 
 ## 5단계. 카피 + page.json 작성
 
@@ -168,7 +169,7 @@ node $S/render.mjs projects/<slug> --scale 2  # 고해상도 (업로드용)
 
 하나형도 기본 배율은 1배(860px)다. 렌더러가 `규격 경고:`(제목 줄 수, 본문 줄 수, 배지 글자 수, 블록 높이)와 `글줄 넘침:`(허용 폭을 넘은 줄)을 출력하면 page.json을 고쳐 다시 렌더한다.
 
-렌더 후 `out/sections/*.png`를 Read로 **모두** 확인한다.
+렌더 후 `out/sections/*.png`를 이미지로 열어 **모두** 확인한다.
 다음 문제가 보이면 page.json을 고치고 다시 렌더한다: 글자 넘침·어색한 줄바꿈, 이미지 잘림, 같은 배경이 연속되는 섹션, 대비 부족.
 배경은 base / soft / primary / dark 를 리듬 있게 번갈아 쓴다 (하나형은 블록마다 배경이 정해져 있다).
 
@@ -187,3 +188,24 @@ node $S/render.mjs projects/<slug> --scale 2  # 고해상도 (업로드용)
 - 섹션 추가는 기존 섹션들(`existingSections`)과 메시지가 겹치지 않게 쓴다. facts 안에서만 쓴다.
 - 사실(facts)이 바뀌면 그 사실을 인용한 섹션 카피를 모두 찾아 함께 갱신한다 (copyFreshness).
 - 사진 교체나 추가 요청은 2단계의 이미지 분류만 갱신한 뒤 해당 섹션에 반영한다.
+
+## 다른 에이전트에서 실행할 때 (Codex · ChatGPT)
+
+이 스킬은 Agent Skills 표준(`SKILL.md` + `scripts/` + `reference/`)을 따른다. 작업 흐름과 고정 규칙은 어디서나 같고, 아래만 다르다.
+
+| 항목 | Claude Code | Codex (CLI·IDE) | ChatGPT (Skills) |
+|---|---|---|---|
+| 스킬 위치 (`$S`의 부모) | `.claude/skills/hookable` | `.agents/skills/hookable` 또는 `~/.agents/skills/hookable` (예전 버전은 `~/.codex/skills/hookable`) | 업로드한 스킬 폴더 |
+| 사진 보기 | Read 도구 | 이미지 첨부·보기 기능 | 대화에 올린 이미지·파일 |
+| 선택지 질문 | AskUserQuestion | 번호 목록으로 묻기 | 번호 목록으로 묻기 |
+| 렌더 (Node + Chrome) | 내 PC에서 실행 | 내 PC에서 실행 (샌드박스가 Chrome 실행을 막으면 사용자에게 승인 요청) | 실행 환경에 Chrome이 없으면 아래 대체 경로 |
+| 결과 위치 | 작업 폴더 `output/<상품명>/` | 같음 | 다운로드 파일로 전달 |
+
+**렌더를 못 할 때 (ChatGPT 등)**
+1. `node $S/render.mjs projects/<slug> --html-only`를 실행한다. Node만 있으면 된다. 이것도 안 되면 page.json까지만 만든다.
+2. `page.json`, `page.html`, `input/` 사진을 **zip 하나로 묶어** 다운로드로 준다.
+3. 사용자에게 로컬 렌더 명령을 안내한다. 사용자 PC에 스킬을 설치하고, zip을 `projects/<slug>/`에 푼 뒤 `node <스킬폴더>/scripts/render.mjs projects/<slug>`를 실행하면 된다.
+4. 렌더 PNG를 눈으로 확인하는 6단계를 못 했으면 **그 사실을 보고에 적는다.** 글줄 넘침은 렌더러 경고로만 확인되기 때문이다.
+
+**Python**: 레퍼런스 분석(`measure.py`)은 Python 3 + Pillow만 있으면 어디서나 돈다. ChatGPT 실행 환경에서도 된다.
+
