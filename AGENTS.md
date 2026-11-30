@@ -19,6 +19,8 @@ Codex, Cursor, Windsurf 등 `AGENTS.md`를 읽는 에이전트를 위한 안내�
 - 근거(facts) 밖의 수치나 효능은 쓰지 않는다. 광고 규정 체크리스트(`reference/planning.md`)로 검사한다.
 - 렌더한 PNG를 직접 열어 보고 확인한다. 확인하지 못했으면 그 사실을 보고에 적는다.
 
+Codex 설치부터 사용까지는 [docs/codex-guide.md](docs/codex-guide.md)를 본다.
+
 ## 프로젝트에 연결하기
 
 이 저장소를 프로젝트 안 `.hookable/`처럼 일반 폴더로 받았다면, 프로젝트 루트 `AGENTS.md`에 한 줄을 추가한다.

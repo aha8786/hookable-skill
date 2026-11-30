@@ -51,6 +51,8 @@ git clone https://github.com/aha8786/hookable-skill.git .claude/skills/hookable
 
 ## 2-2. Codex (CLI · IDE 확장)
 
+> **처음이라면 [Codex 설치부터 사용까지 단계별 안내서 (docs/codex-guide.md)](docs/codex-guide.md)** 를 따라 하세요. ChatGPT Plus 로 됩니다.
+
 Codex 도 같은 `SKILL.md` 스킬을 읽습니다. 위치만 다릅니다.
 
 ```bash
@@ -290,6 +292,7 @@ node scripts/render.mjs projects/<slug> --html-only  # HTML 만
 ```
 SKILL.md                      스킬 본체 (에이전트가 읽는 작업 지침)
 AGENTS.md                     스킬 폴더를 지원하지 않는 에이전트용 안내
+docs/codex-guide.md           Codex 설치부터 사용까지 단계별 안내
 reference/
   sections.md                 기본형 page.json 스키마
   planning.md                 기획 흐름 · 카피 규칙 · 광고 규정 체크리스트

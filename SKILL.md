@@ -143,7 +143,7 @@ reference/planning.md의 카테고리별 흐름을 바탕으로 섹션 순서를
 
 | 환경 | 1순위 | 2순위 |
 |---|---|---|
-| Codex | **내장 이미지 생성** (gpt-image-2, ChatGPT 로그인 사용량에서 차감, API 키 불필요) | `gen_image.mjs` + API 키 |
+| Codex | **내장 이미지 생성**: 프롬프트에 `$imagegen`을 넣어 부른다. 참조 사진은 첨부로 넣는다 (gpt-image-2, ChatGPT 로그인 사용량에서 차감, API 키 불필요) | `gen_image.mjs` + API 키 |
 | ChatGPT | **대화 안 이미지 생성**이 이 스킬 실행 중에 쓸 수 있으면 그것 | 자리표시로 두고, 사용자에게 "이 컷을 대화에서 만들어 올려 주세요"라고 요청 |
 | Claude Code | `gen_image.mjs` + API 키 (`.env`의 `OPENAI_API_KEY`) | 자리표시 |
 
