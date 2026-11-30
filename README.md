@@ -15,7 +15,7 @@
 
 | 필요한 것 | 용도 | 확인 방법 |
 |---|---|---|
-| 에이전트 하나 | 스킬 실행 | [Claude Code](https://claude.com/claude-code) (`claude --version`) · [Codex](https://developers.openai.com/codex) (`codex --version`) · ChatGPT (Skills 기능이 켜진 플랜) |
+| 에이전트 하나 | 스킬 실행 | [Claude Code](https://claude.com/claude-code) (`claude --version`) · [Codex](https://developers.openai.com/codex) (`codex --version`) · ChatGPT (**Business · Enterprise · Edu · Healthcare** 플랜, 개인 Plus·Pro 는 아직 안 될 수 있음) |
 | **Node.js 22 이상** | 렌더 (`render.mjs`) | `node -v` |
 | **Chrome 또는 Edge** | 헤드리스 렌더 | 기본 설치 경로면 자동으로 찾음. 다른 곳이면 `CHROME_PATH` 환경변수 |
 | Python 3 + Pillow (선택) | 레퍼런스 분석 (`measure.py`) | `python -c "import PIL"` → 없으면 `pip install pillow` |
@@ -71,7 +71,8 @@ git clone https://github.com/aha8786/hookable-skill.git .agents/skills/hookable
 ## 2-3. ChatGPT
 
 1. [Releases](https://github.com/aha8786/hookable-skill/releases/latest) 에서 **`hookable.zip`** 을 받습니다. (저장소 Code → Download ZIP 은 폴더 이름이 `hookable-skill-main` 이 되어 맞지 않습니다.)
-2. ChatGPT → **Skills → Create → Upload from your computer** → `hookable.zip` 선택.
+2. ChatGPT 왼쪽 사이드바 **Plugins(플러그인)** → 위쪽 **Skills** 탭 → **Create** → **Upload from your computer** → `hookable.zip` 선택.
+   - 사이드바에 Plugins 나 Skills 탭이 없으면 플랜이 지원하지 않거나 워크스페이스 관리자가 꺼 둔 것입니다 (아래 참고).
 3. 검사가 끝나면 대화에서 "상세페이지 만들어줘" 와 함께 **상품 사진을 올리고** 상품명·판매글을 적습니다.
 
 ChatGPT 에서 달라지는 점:
@@ -84,7 +85,8 @@ ChatGPT 에서 달라지는 점:
   # → output/<상품명>/ 에 PNG 생성
   ```
 - 레퍼런스 분석(`measure.py`)은 Python 만 쓰므로 ChatGPT 안에서도 됩니다.
-- Business / Enterprise 워크스페이스는 관리자가 Skills 업로드 권한을 켜 줘야 할 수 있습니다.
+- Skills 는 ChatGPT **Business · Enterprise · Edu · Healthcare** 플랜에서 제공됩니다. 개인 Plus·Pro 계정에는 메뉴가 없을 수 있습니다. 그럴 때는 **Codex**(Plus·Pro 에 포함)로 쓰세요 ([2-2](#2-2-codex-cli--ide-확장)).
+- 워크스페이스에서는 관리자가 **Enable skill uploading** 권한을 켜 줘야 업로드 버튼이 보입니다.
 
 ## 2-4. 업데이트
 
